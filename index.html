@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoC — Sessões Cognitivas e Histórico</title>
+    <link rel="stylesheet" href="estilo.css">
+</head>
+
+<body>
+    <header class="cabecalho">
+        <h1>Sistema de Sessões Cognitivas (PoC 01 e PoC 02)</h1>
+        <p>Provas de Conceito com dados fictícios e persistência local no navegador.</p>
+    </header>
+
+    <main class="container">
+        <!-- PoC 01: Gerenciamento de Sessões Cognitivas -->
+        <section class="card" aria-labelledby="titulo-poc01">
+            <h2 id="titulo-poc01">PoC 01 — Gerenciamento de Sessões Cognitivas</h2>
+
+            <div id="mensagem-validacao" class="alerta oculto" role="alert"></div>
+
+            <form id="form-sessao" class="formulario" novalidate>
+                <div class="campo">
+                    <label for="cuidador">Cuidador responsável *</label>
+                    <input type="text" id="cuidador" placeholder="Ex.: Ana Paula (fictício)">
+                </div>
+
+                <div class="campo">
+                    <label for="participante-input">Participantes *</label>
+                    <div class="linha-input">
+                        <input type="text" id="participante-input" placeholder="Ex.: João Silva">
+                        <button type="button" id="btn-adicionar-participante" class="btn btn-secundario">
+                            Adicionar
+                        </button>
+                    </div>
+                    <ul id="lista-participantes" class="lista-tags" aria-label="Participantes selecionados"></ul>
+                </div>
+
+                <div class="grade-dupla">
+                    <div class="campo">
+                        <label for="atividade">Atividade *</label>
+                        <select id="atividade">
+                            <option value="">Selecione...</option>
+                            <option value="Memória Visual">Memória Visual</option>
+                            <option value="Associação de Palavras">Associação de Palavras</option>
+                            <option value="Sequência Lógica">Sequência Lógica</option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label for="dificuldade">Dificuldade *</label>
+                        <select id="dificuldade">
+                            <option value="">Selecione...</option>
+                            <option value="Fácil">Fácil</option>
+                            <option value="Média">Média</option>
+                            <option value="Difícil">Difícil</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="acoes">
+                    <button type="button" id="btn-iniciar" class="btn btn-primario">Iniciar Sessão</button>
+                </div>
+            </form>
+
+            <!-- Painel da Sessão Atual -->
+            <div class="painel-sessao" aria-live="polite">
+                <div class="topo-painel">
+                    <span><strong>Estado atual:</strong></span>
+                    <span id="badge-estado" class="badge badge-neutro">Sem sessão ativa</span>
+                </div>
+
+                <div id="resumo-sessao-ativa" class="resumo-ativo">
+                    Preencha os dados acima e clique em <strong>Iniciar Sessão</strong>.
+                </div>
+
+                <!-- Simulação de término e confirmação (RN para conclusão / T05) -->
+                <div id="controles-conclusao" class="controles-conclusao oculto">
+                    <label class="checkbox-item">
+                        <input type="checkbox" id="chk-exercicio-terminado">
+                        Simular término do exercício
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" id="chk-confirmar-conclusao">
+                        Confirmar conclusão da sessão
+                    </label>
+                </div>
+
+                <div class="acoes">
+                    <button type="button" id="btn-abrir-tela-jogo" class="btn btn-secundario oculto">Abrir Jogo</button>
+                    <button type="button" id="btn-pausar" class="btn btn-aviso" disabled>Pausar</button>
+                    <button type="button" id="btn-retomar" class="btn btn-primario" disabled>Retomar</button>
+                    <button type="button" id="btn-concluir" class="btn btn-sucesso" disabled>Concluir</button>
+                    <button type="button" id="btn-cancelar" class="btn btn-perigo" disabled>Cancelar</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PoC 02: Registro e Consulta do Histórico -->
+        <section class="card" aria-labelledby="titulo-poc02">
+            <h2 id="titulo-poc02">PoC 02 — Registro e Consulta do Histórico</h2>
+
+            <div class="barra-busca">
+                <label for="filtro-participante" class="sr-only">Filtrar por participante</label>
+                <input type="text" id="filtro-participante" placeholder="Consultar por nome do participante...">
+                <button type="button" id="btn-filtrar" class="btn btn-secundario">Consultar</button>
+                <button type="button" id="btn-limpar-filtro" class="btn btn-neutro">Limpar</button>
+            </div>
+
+            <div id="lista-historico" class="lista-historico"></div>
+
+            <div id="detalhes-sessao" class="detalhes-box oculto">
+                <div class="topo-detalhes">
+                    <h3>Detalhes da Sessão</h3>
+                    <button type="button" id="btn-fechar-detalhes" class="btn btn-neutro btn-pequeno">Fechar</button>
+                </div>
+                <div id="conteudo-detalhes"></div>
+            </div>
+        </section>
+
+        <!-- Painel de Verificações (testes.js) -->
+        <section class="card card-largo" aria-labelledby="titulo-testes">
+            <div class="topo-painel">
+                <h2 id="titulo-testes">7.2 — Verificações Automatizadas (testes.js)</h2>
+                <button type="button" id="btn-executar-testes" class="btn btn-primario">
+                    Executar Testes (T01–T08, I01–I02)
+                </button>
+            </div>
+            <div id="saida-testes" class="saida-testes">
+                Clique no botão acima para executar os testes unitários e de integração com dados fictícios (os
+                resultados também aparecem no Console do navegador).
+            </div>
+        </section>
+        <!-- Janela Separada do Jogo em Tela Cheia -->
+        <div id="modal-jogo" class="modal-jogo oculto" role="dialog" aria-modal="true"
+            aria-labelledby="modal-jogo-titulo">
+            <div class="modal-jogo-topo">
+                <div>
+                    <h2 id="modal-jogo-titulo">Atividade Cognitiva</h2>
+                    <span id="modal-jogo-info" class="modal-jogo-info"></span>
+                </div>
+                <div class="modal-jogo-acoes">
+                    <button type="button" id="btn-modal-pausar" class="btn btn-aviso">Pausar</button>
+                    <button type="button" id="btn-modal-retomar" class="btn btn-primario" disabled>Retomar</button>
+                    <button type="button" id="btn-modal-fullscreen" class="btn btn-secundario">Tela Cheia Real</button>
+                    <button type="button" id="btn-modal-fechar" class="btn btn-neutro">Voltar ao Painel</button>
+                </div>
+            </div>
+
+            <div class="modal-jogo-corpo">
+                <div id="area-jogo" class="area-jogo-fullscreen"></div>
+
+                <div id="modal-jogo-conclusao" class="modal-jogo-conclusao oculto">
+                    <p id="modal-jogo-resumo"></p>
+                    <button type="button" id="btn-modal-ir-concluir" class="btn btn-sucesso">
+                        Voltar ao Painel para Confirmar Conclusão
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="jogos.js"></script>
+    <script src="script.js"></script>
+    <script src="testes.js"></script>
+</body>
+
+</html>
