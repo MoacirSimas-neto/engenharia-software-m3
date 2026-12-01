@@ -1,0 +1,608 @@
+:root {
+    --cor-fundo: #f4f6f9;
+    --cor-superficie: #ffffff;
+    --cor-borda: #cbd5e1;
+    --cor-texto: #0f172a;
+    --cor-texto-suave: #475569;
+
+    --cor-primaria: #1d4ed8;
+    --cor-primaria-hover: #1e40af;
+    --cor-sucesso: #15803d;
+    --cor-sucesso-hover: #166534;
+    --cor-aviso: #b45309;
+    --cor-aviso-hover: #92400e;
+    --cor-perigo: #b91c1c;
+    --cor-perigo-hover: #991b1b;
+    --cor-secundaria: #334155;
+    --cor-secundaria-hover: #1e293b;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
+    line-height: 1.5;
+    font-size: 16px;
+}
+
+.cabecalho {
+    background-color: #0f172a;
+    color: #ffffff;
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.cabecalho h1 {
+    font-size: 1.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.cabecalho p {
+    color: #cbd5e1;
+    font-size: 0.95rem;
+}
+
+.container {
+    max-width: 1180px;
+    margin: 1.5rem auto;
+    padding: 0 1rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 1.5rem;
+}
+
+.card {
+    background-color: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: 10px;
+    padding: 1.25rem;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.card-largo {
+    grid-column: 1 / -1;
+}
+
+.card h2 {
+    font-size: 1.15rem;
+    margin-bottom: 1rem;
+    color: var(--cor-texto);
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 0.5rem;
+}
+
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.grade-dupla {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.campo label {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+input[type="text"],
+select {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    color: var(--cor-texto);
+    background-color: #ffffff;
+}
+
+input[type="text"]:focus,
+select:focus {
+    outline: 3px solid rgba(29, 78, 216, 0.25);
+    border-color: var(--cor-primaria);
+}
+
+.linha-input,
+.barra-busca {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.barra-busca {
+    margin-bottom: 1rem;
+}
+
+.lista-tags {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.35rem;
+}
+
+.tag {
+    background-color: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #7dd3fc;
+    border-radius: 999px;
+    padding: 0.2rem 0.65rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.tag button {
+    background: none;
+    border: none;
+    color: #0369a1;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.95rem;
+}
+
+.acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.btn {
+    padding: 0.6rem 1rem;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+    color: #ffffff;
+}
+
+.btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.btn-primario {
+    background-color: var(--cor-primaria);
+}
+
+.btn-primario:hover:not(:disabled) {
+    background-color: var(--cor-primaria-hover);
+}
+
+.btn-secundario {
+    background-color: var(--cor-secundaria);
+}
+
+.btn-secundario:hover:not(:disabled) {
+    background-color: var(--cor-secundaria-hover);
+}
+
+.btn-sucesso {
+    background-color: var(--cor-sucesso);
+}
+
+.btn-sucesso:hover:not(:disabled) {
+    background-color: var(--cor-sucesso-hover);
+}
+
+.btn-aviso {
+    background-color: var(--cor-aviso);
+}
+
+.btn-aviso:hover:not(:disabled) {
+    background-color: var(--cor-aviso-hover);
+}
+
+.btn-perigo {
+    background-color: var(--cor-perigo);
+}
+
+.btn-perigo:hover:not(:disabled) {
+    background-color: var(--cor-perigo-hover);
+}
+
+.btn-neutro {
+    background-color: #e2e8f0;
+    color: var(--cor-texto);
+}
+
+.btn-neutro:hover:not(:disabled) {
+    background-color: #cbd5e1;
+}
+
+.btn-pequeno {
+    padding: 0.35rem 0.7rem;
+    font-size: 0.82rem;
+}
+
+.alerta {
+    padding: 0.75rem 0.9rem;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.alerta-erro {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+}
+
+.alerta-sucesso {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+}
+
+.painel-sessao {
+    margin-top: 1.25rem;
+    padding: 1rem;
+    background-color: #f8fafc;
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+}
+
+.topo-painel,
+.topo-detalhes {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.resumo-ativo {
+    font-size: 0.92rem;
+    color: var(--cor-texto-suave);
+    margin-bottom: 0.75rem;
+}
+
+.controles-conclusao {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 0.75rem;
+    background-color: #ffffff;
+    border: 1px dashed #94a3b8;
+    border-radius: 6px;
+    margin-bottom: 0.75rem;
+}
+
+.checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.badge-neutro {
+    background-color: #e2e8f0;
+    color: #334155;
+}
+
+.badge-andamento {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+
+.badge-pausada {
+    background-color: #fef3c7;
+    color: #b45309;
+}
+
+.badge-concluida {
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+.badge-cancelada {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+.lista-historico {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.item-historico {
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+    padding: 0.85rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    background-color: #f8fafc;
+}
+
+.item-historico p {
+    font-size: 0.88rem;
+    color: var(--cor-texto-suave);
+}
+
+.detalhes-box {
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 2px solid var(--cor-primaria);
+    border-radius: 8px;
+    background-color: #eff6ff;
+    font-size: 0.92rem;
+}
+
+.detalhes-box p {
+    margin-bottom: 0.35rem;
+}
+
+.saida-testes {
+    margin-top: 0.75rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88rem;
+    background-color: #0f172a;
+    color: #e2e8f0;
+    padding: 1rem;
+    border-radius: 8px;
+    white-space: pre-wrap;
+}
+
+.teste-ok {
+    color: #4ade80;
+    font-weight: 700;
+}
+
+.teste-falha {
+    color: #f87171;
+    font-weight: 700;
+}
+
+.oculto {
+    display: none;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+}
+
+/* Estilos dos Jogos Cognitivos */
+.area-jogo {
+    margin: 0.75rem 0;
+    padding: 0.9rem;
+    background-color: #ffffff;
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+    position: relative;
+}
+
+.area-jogo.jogo-pausado {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.jogo-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.88rem;
+    margin-bottom: 0.75rem;
+    color: var(--cor-texto-suave);
+}
+
+.grade-memoria {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.carta-memoria {
+    height: 60px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    border: 2px solid #94a3b8;
+    border-radius: 8px;
+    background-color: #1e293b;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.carta-memoria.virada {
+    background-color: #eff6ff;
+    color: #0f172a;
+    border-color: var(--cor-primaria);
+}
+
+.carta-memoria.combinada {
+    background-color: #dcfce7;
+    border-color: var(--cor-sucesso);
+}
+
+.enunciado-palavra {
+    font-size: 0.9rem;
+    color: var(--cor-texto-suave);
+    text-align: center;
+}
+
+.palavra-alvo {
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--cor-primaria);
+    margin: 0.4rem 0 0.85rem;
+}
+
+.opcoes-palavras {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+}
+
+.btn-opcao-palavra {
+    padding: 0.65rem;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    background-color: #f8fafc;
+    color: var(--cor-texto);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-opcao-palavra:hover {
+    background-color: #e2e8f0;
+}
+
+.btn-opcao-palavra.correta {
+    background-color: #dcfce7;
+    border-color: var(--cor-sucesso);
+    color: #166534;
+}
+
+.btn-opcao-palavra.incorreta {
+    background-color: #fee2e2;
+    border-color: var(--cor-perigo);
+    color: #991b1b;
+}
+
+.feedback-jogo {
+    text-align: center;
+    font-size: 0.95rem;
+    color: var(--cor-sucesso);
+}
+
+/* Janela do Jogo em Tela Cheia */
+.modal-jogo {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 9999;
+    background-color: #f1f5f9;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-jogo.oculto {
+    display: none;
+}
+
+.modal-jogo-topo {
+    background-color: #0f172a;
+    color: #ffffff;
+    padding: 1rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.modal-jogo-topo h2 {
+    font-size: 1.25rem;
+    margin: 0;
+    color: #ffffff;
+    border: none;
+    padding: 0;
+}
+
+.modal-jogo-info {
+    font-size: 0.9rem;
+    color: #cbd5e1;
+}
+
+.modal-jogo-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.modal-jogo-corpo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 1.5rem;
+    overflow-y: auto;
+}
+
+.area-jogo-fullscreen {
+    width: 100%;
+    max-width: 760px;
+    background-color: #ffffff;
+    border: 1px solid var(--cor-borda);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+}
+
+.area-jogo-fullscreen.jogo-pausado {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+/* Cartas e botões maiores na tela cheia */
+.area-jogo-fullscreen .carta-memoria {
+    height: 105px;
+    font-size: 2.4rem;
+}
+
+.area-jogo-fullscreen .palavra-alvo {
+    font-size: 2.2rem;
+    margin: 1rem 0 1.5rem;
+}
+
+.area-jogo-fullscreen .btn-opcao-palavra {
+    padding: 1.15rem;
+    font-size: 1.1rem;
+}
+
+.modal-jogo-conclusao {
+    margin-top: 1.25rem;
+    padding: 1.25rem;
+    width: 100%;
+    max-width: 760px;
+    background-color: #dcfce7;
+    border: 2px solid var(--cor-sucesso);
+    border-radius: 10px;
+    text-align: center;
+}
+
+.modal-jogo-conclusao p {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #166534;
+    margin-bottom: 0.85rem;
+}
