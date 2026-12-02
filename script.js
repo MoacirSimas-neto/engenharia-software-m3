@@ -3,6 +3,7 @@
    ========================================================================== */
 
 const CHAVE_STORAGE_PADRAO = "poc_sessoes_cognitivas_historico_v1";
+const LIMITE_PARTICIPANTES = 2; // RF03 / RN01: um ou dois idosos por sessão
 
 const ESTADOS = Object.freeze({
     EM_ANDAMENTO: "Em andamento",
@@ -17,6 +18,15 @@ const ESTADOS = Object.freeze({
 
 function gerarIdSessao() {
     return `SES-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+}
+
+function escaparHtml(valor) {
+  return String(valor === null || valor === undefined ? "" : valor)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function normalizarTexto(texto) {
@@ -34,7 +44,15 @@ function adicionarParticipanteLista(listaAtual, novoParticipante) {
         };
     }
 
-    const jaExiste = listaAtual.some(
+    if (listaAtual.length >= LIMITE_PARTICIPANTES) {
+    return {
+      ok: false,
+      mensagem: "Cada sessão aceita no máximo dois participantes.",
+      lista: [...listaAtual]
+    };
+  }
+
+  const jaExiste = listaAtual.some(
         (p) => normalizarTexto(p) === normalizarTexto(nomeLimpo)
     );
 
@@ -63,7 +81,10 @@ function validarDadosSessao({ cuidador, participantes, atividade, dificuldade })
     if (!Array.isArray(participantes) || participantes.length === 0) {
         erros.push("Selecione ao menos um participante.");
     } else {
-        const vistos = new Set();
+    if (participantes.length > LIMITE_PARTICIPANTES) {
+      erros.push("Selecione no máximo dois participantes.");
+    }
+    const vistos = new Set();
         for (const p of participantes) {
             const norm = normalizarTexto(p);
             if (!norm) {
@@ -242,7 +263,13 @@ function carregarHistoricoLocal(chaveStorage = CHAVE_STORAGE_PADRAO) {
 }
 
 function salvarHistoricoLocal(historico, chaveStorage = CHAVE_STORAGE_PADRAO) {
+    try {
     localStorage.setItem(chaveStorage, JSON.stringify(historico));
+    return true;
+  } catch (erro) {
+    console.error("Erro ao gravar no localStorage:", erro);
+    return false;
+  }
 }
 
 function registrarSessaoNoHistorico(historicoAtual, sessao) {
@@ -513,16 +540,27 @@ function inicializarInterface() {
         encaminharParaHistorico(res.sessao, res.mensagem);
     });
 
-    // Cancelar sessão
-    btnCancelar.addEventListener("click", () => {
-        const res = cancelarSessao(estadoUI.sessaoAtiva);
-        if (!res.ok) {
-            exibirMensagem(res.mensagem, "erro");
-            return;
-        }
+    // Cancelar sessão (com confirmação — RF05 / HU06)
+  const caixaCancelamento = document.getElementById("caixa-confirmar-cancelamento");
 
-        encaminharParaHistorico(res.sessao, res.mensagem);
-    });
+  btnCancelar.addEventListener("click", () => {
+    if (!estadoUI.sessaoAtiva) return;
+    caixaCancelamento.classList.remove("oculto");
+  });
+
+  document.getElementById("btn-voltar-cancelamento").addEventListener("click", () => {
+    caixaCancelamento.classList.add("oculto");
+  });
+
+  document.getElementById("btn-confirmar-cancelamento").addEventListener("click", () => {
+    caixaCancelamento.classList.add("oculto");
+    const res = cancelarSessao(estadoUI.sessaoAtiva);
+    if (!res.ok) {
+      exibirMensagem(res.mensagem, "erro");
+      return;
+    }
+    encaminharParaHistorico(res.sessao, res.mensagem);
+  });
 
     // Consulta do histórico
     btnFiltrar.addEventListener("click", () => {
@@ -552,9 +590,16 @@ function encaminharParaHistorico(sessaoFinalizada, mensagemBase) {
         return;
     }
 
-    estadoUI.historico = reg.historico;
-    salvarHistoricoLocal(estadoUI.historico);
-    estadoUI.sessaoAtiva = null;
+    if (!salvarHistoricoLocal(reg.historico)) {
+    exibirMensagem(
+      "Falha ao salvar o registro no histórico. A sessão continua ativa; tente novamente.",
+      "erro"
+    );
+    return;
+  }
+
+  estadoUI.historico = reg.historico;
+  estadoUI.sessaoAtiva = null;
     estadoUI.resumoResultadoJogo = null;
 
     const areaJogo = document.getElementById("area-jogo");
@@ -639,8 +684,9 @@ function atualizarPainelSessao() {
         badge.className = "badge badge-neutro";
         resumo.innerHTML = "Preencha os dados acima e clique em <strong>Iniciar Sessão</strong>.";
         controlesConclusao.classList.add("oculto");
+    document.getElementById("caixa-confirmar-cancelamento").classList.add("oculto");
 
-        btnIniciar.disabled = false;
+    btnIniciar.disabled = false;
         btnPausar.disabled = true;
         btnRetomar.disabled = true;
         btnConcluir.disabled = true;
@@ -655,10 +701,10 @@ function atualizarPainelSessao() {
             : "badge badge-pausada";
 
     resumo.innerHTML = `
-    <strong>ID:</strong> ${s.id}<br>
-    <strong>Cuidador:</strong> ${s.cuidador}<br>
-    <strong>Participantes:</strong> ${s.participantes.join(", ")}<br>
-    <strong>Atividade:</strong> ${s.atividade} (${s.dificuldade})
+    <strong>ID:</strong> ${escaparHtml(s.id)}<br>
+    <strong>Cuidador:</strong> ${escaparHtml(s.cuidador)}<br>
+    <strong>Participantes:</strong> ${escaparHtml(s.participantes.join(", "))}<br>
+    <strong>Atividade:</strong> ${escaparHtml(s.atividade)} (${escaparHtml(s.dificuldade)})
   `;
 
     controlesConclusao.classList.remove("oculto");
@@ -690,9 +736,9 @@ function renderizarHistorico() {
 
         div.innerHTML = `
       <div>
-        <strong>${sessao.atividade}</strong>
-        <span class="badge ${classeBadge}">${sessao.estado}</span>
-        <p>Participantes: ${sessao.participantes.join(", ")} | Data: ${sessao.data}</p>
+        <strong>${escaparHtml(sessao.atividade)}</strong>
+        <span class="badge ${classeBadge}">${escaparHtml(sessao.estado)}</span>
+        <p>Participantes: ${escaparHtml(sessao.participantes.join(", "))} | Data: ${escaparHtml(sessao.data)}</p>
       </div>
     `;
 
@@ -712,15 +758,14 @@ function mostrarDetalhesSessao(sessao) {
     const conteudo = document.getElementById("conteudo-detalhes");
 
     conteudo.innerHTML = `
-    <p><strong>Identificador:</strong> ${sessao.id}</p>
-    <p><strong>Data:</strong> ${sessao.data}</p>
-    <p><strong>Cuidador:</strong> ${sessao.cuidador}</p>
-    <p><strong>Participantes:</strong> ${sessao.participantes.join(", ")}</p>
-    <p><strong>Atividade:</strong> ${sessao.atividade}</p>
-    <p><strong>Dificuldade:</strong> ${sessao.dificuldade}</p>
-    <p><strong>Estado:</strong> ${sessao.estado}</p>
-    <p><strong>Resultado de conclusão:</strong> ${sessao.resultadoConclusao ? sessao.resultadoConclusao : "Sem resultado de conclusão"
-        }</p>
+    <p><strong>Identificador:</strong> ${escaparHtml(sessao.id)}</p>
+    <p><strong>Data:</strong> ${escaparHtml(sessao.data)}</p>
+    <p><strong>Cuidador:</strong> ${escaparHtml(sessao.cuidador)}</p>
+    <p><strong>Participantes:</strong> ${escaparHtml(sessao.participantes.join(", "))}</p>
+    <p><strong>Atividade:</strong> ${escaparHtml(sessao.atividade)}</p>
+    <p><strong>Dificuldade:</strong> ${escaparHtml(sessao.dificuldade)}</p>
+    <p><strong>Estado:</strong> ${escaparHtml(sessao.estado)}</p>
+    <p><strong>Resultado de conclusão:</strong> ${escaparHtml(sessao.resultadoConclusao ? sessao.resultadoConclusao : "Sem resultado de conclusão")}</p>
   `;
 
     box.classList.remove("oculto");

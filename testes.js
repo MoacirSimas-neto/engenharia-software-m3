@@ -240,7 +240,129 @@ function executarBateriaTestes() {
     );
   }
 
-  // Exibe no console e na interface
+  // ------------------------------------------------------------------------
+    // TESTES DE REGRESSÃO (correções de 02/12/2026)
+    // ------------------------------------------------------------------------
+
+    // R01 — Máximo de dois participantes (RF03 / RN01)
+    {
+        let lista = adicionarParticipanteLista([], "Dona Ana").lista;
+        lista = adicionarParticipanteLista(lista, "Sr. Beto").lista;
+        const terceiro = adicionarParticipanteLista(lista, "Dona Cida");
+        const dadosTres = {
+            cuidador: "Cuidadora Clara",
+            participantes: ["Dona Ana", "Sr. Beto", "Dona Cida"],
+            atividade: "Memória Visual",
+            dificuldade: "Fácil"
+        };
+        const validacaoTres = validarDadosSessao(dadosTres);
+        const inicioTres = iniciarSessao(dadosTres);
+        const inicioDois = iniciarSessao({ ...dadosTres, participantes: ["Dona Ana", "Sr. Beto"] });
+        const ok =
+            terceiro.ok === false && terceiro.lista.length === 2 &&
+            validacaoTres.valido === false && inicioTres.ok === false &&
+            inicioDois.ok === true;
+        registrar("R01", "Máximo de dois participantes", ok, "Terceiro participante rejeitado; dupla aceita");
+    }
+
+    // R02 — Falha de gravação no localStorage (sem sucesso falso e sem duplicidade)
+    {
+        const setItemOriginal = Storage.prototype.setItem;
+        const estadoAnterior = { historico: estadoUI.historico, sessaoAtiva: estadoUI.sessaoAtiva };
+        let salvouComFalha = null;
+        let ok = false;
+        let detalhe = "";
+        try {
+            const inicio = iniciarSessao({
+                id: "SES-REG-02",
+                cuidador: "Cuidador Lucas",
+                participantes: ["Sr. Falha"],
+                atividade: "Sequência Lógica",
+                dificuldade: "Fácil"
+            });
+            const concluida = concluirSessao(inicio.sessao, { exercicioTerminado: true, confirmado: true });
+            estadoUI.historico = [];
+            estadoUI.sessaoAtiva = inicio.sessao;
+
+            Storage.prototype.setItem = function () {
+                throw new DOMException("Quota simulada", "QuotaExceededError");
+            };
+            salvouComFalha = salvarHistoricoLocal([], CHAVE_STORAGE_TESTES);
+            encaminharParaHistorico(concluida.sessao, "Sessão concluída e encaminhada ao histórico.");
+
+            const caixa = document.getElementById("mensagem-validacao");
+            const mensagemErro = caixa.classList.contains("alerta-erro") && /falha/i.test(caixa.textContent);
+            const historicoIntacto = estadoUI.historico.length === 0;
+            const sessaoMantida = estadoUI.sessaoAtiva === inicio.sessao;
+            const novaTentativa = registrarSessaoNoHistorico(estadoUI.historico, concluida.sessao);
+
+            ok = salvouComFalha === false && mensagemErro && historicoIntacto &&
+                sessaoMantida && novaTentativa.ok === true;
+            detalhe = `Retorno=${salvouComFalha}, erro exibido=${mensagemErro}, nova tentativa sem duplicar=${novaTentativa.ok}`;
+        } finally {
+            Storage.prototype.setItem = setItemOriginal;
+            estadoUI.historico = estadoAnterior.historico;
+            estadoUI.sessaoAtiva = estadoAnterior.sessaoAtiva;
+            localStorage.removeItem(CHAVE_STORAGE_TESTES);
+            limparMensagem();
+            renderizarHistorico();
+            atualizarPainelSessao();
+        }
+        registrar("R02", "Falha de gravação tratada", ok, detalhe);
+    }
+
+    // R03 — Nomes não são interpretados como HTML
+    {
+        const bruto = '<i id="inj-regressao">x</i>';
+        const escapado = escaparHtml(bruto);
+        const box = document.getElementById("detalhes-sessao");
+        const conteudo = document.getElementById("conteudo-detalhes");
+        const htmlAnterior = conteudo.innerHTML;
+        const boxOcultoAntes = box.classList.contains("oculto");
+        mostrarDetalhesSessao({
+            id: "SES-REG-03", data: "d", cuidador: bruto, participantes: [bruto],
+            atividade: "a", dificuldade: "f", estado: "Cancelada", resultadoConclusao: null
+        });
+        const injetou = document.getElementById("inj-regressao") !== null;
+        const textoLiteral = conteudo.textContent.includes(bruto);
+        conteudo.innerHTML = htmlAnterior;
+        if (boxOcultoAntes) box.classList.add("oculto");
+        const ok = !escapado.includes("<") && !injetou && textoLiteral;
+        registrar("R03", "Escape de HTML em nomes", ok, `Elemento injetado=${injetou}, texto literal exibido=${textoLiteral}`);
+    }
+
+    // R04 — Confirmação antes de cancelar
+    {
+        const sessaoAnterior = estadoUI.sessaoAtiva;
+        const tamanhoHistorico = estadoUI.historico.length;
+        const caixa = document.getElementById("caixa-confirmar-cancelamento");
+        let ok = false;
+        let detalhe = "";
+        try {
+            estadoUI.sessaoAtiva = iniciarSessao({
+                cuidador: "Cuidador Marcos",
+                participantes: ["Sr. José"],
+                atividade: "Sequência Lógica",
+                dificuldade: "Média"
+            }).sessao;
+            atualizarPainelSessao();
+            document.getElementById("btn-cancelar").click();
+            const pediuConfirmacao = !caixa.classList.contains("oculto");
+            const semEfeito = estadoUI.sessaoAtiva !== null && estadoUI.historico.length === tamanhoHistorico;
+            document.getElementById("btn-voltar-cancelamento").click();
+            const voltou = caixa.classList.contains("oculto") && estadoUI.sessaoAtiva !== null &&
+                estadoUI.historico.length === tamanhoHistorico;
+            ok = pediuConfirmacao && semEfeito && voltou;
+            detalhe = `Confirmação exibida=${pediuConfirmacao}, sessão preservada ao voltar=${voltou}`;
+        } finally {
+            estadoUI.sessaoAtiva = sessaoAnterior;
+            caixa.classList.add("oculto");
+            atualizarPainelSessao();
+        }
+        registrar("R04", "Confirmação de cancelamento", ok, detalhe);
+    }
+
+    // Exibe no console e na interface
   console.table(resultados);
   exibirResultadosNaTela(resultados);
   return resultados;

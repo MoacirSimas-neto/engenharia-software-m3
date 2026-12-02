@@ -88,8 +88,15 @@
                     </label>
                 </div>
 
-                <div class="acoes">
-                    <button type="button" id="btn-abrir-tela-jogo" class="btn btn-secundario oculto">Abrir Jogo</button>
+                <div id="caixa-confirmar-cancelamento" class="alerta alerta-erro oculto" role="alert">
+                    <p>Deseja realmente cancelar esta sessão? Ela será registrada como cancelada, sem resultado de conclusão.</p>
+                    <div class="acoes">
+                        <button type="button" id="btn-confirmar-cancelamento" class="btn btn-perigo">Sim, cancelar sessão</button>
+                        <button type="button" id="btn-voltar-cancelamento" class="btn btn-neutro">Voltar</button>
+                    </div>
+                </div>
+
+                <div class="acoes"> <button type="button" id="btn-abrir-tela-jogo" class="btn btn-secundario oculto">Abrir Jogo</button>
                     <button type="button" id="btn-pausar" class="btn btn-aviso" disabled>Pausar</button>
                     <button type="button" id="btn-retomar" class="btn btn-primario" disabled>Retomar</button>
                     <button type="button" id="btn-concluir" class="btn btn-sucesso" disabled>Concluir</button>
@@ -125,7 +132,7 @@
             <div class="topo-painel">
                 <h2 id="titulo-testes">7.2 — Verificações Automatizadas (testes.js)</h2>
                 <button type="button" id="btn-executar-testes" class="btn btn-primario">
-                    Executar Testes (T01–T08, I01–I02)
+                    Executar Testes (T01–T08, I01–I02, R01–R04)
                 </button>
             </div>
             <div id="saida-testes" class="saida-testes">

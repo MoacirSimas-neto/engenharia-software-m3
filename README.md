@@ -24,11 +24,18 @@ Arquivos: `index.html`, `estilo.css`, `script.js`, `jogos.js`, `testes.js`. O ar
 
 ## Como executar os testes
 
-Abra `index.html` e use o botão de verificações automatizadas ("Executar Testes"). Os resultados aparecem na tela e no console. São 8 testes unitários (T01 a T08) e 2 de integração (I01 e I02), com dados fictícios e chave de armazenamento isolada.
+Abra `index.html` e use o botão de verificações automatizadas ("Executar Testes"). Os resultados aparecem na tela e no console. São 8 testes unitários (T01 a T08), 2 de integração (I01 e I02) e 4 de regressão (R01 a R04: limite de dois participantes, falha de gravação, escape de HTML e confirmação de cancelamento), com dados fictícios e chave de armazenamento isolada.
 
 ## Resultados dos testes realizados (01/12/2026)
 
 - Pela interface, em Chromium (modo headless): 10 de 10 verificações aprovadas, sem erros no console.
 - Em Node.js, com simulação do `localStorage` e do documento HTML: 10 de 10 aprovadas.
 - Fluxo percorrido no navegador: validação de campos, iniciar, pausar, retomar, cancelar e concluir (Sequência Lógica simulada); os registros permaneceram após recarregar a página.
-- Não realizados: teste de falha de gravação no `localStorage`, testes em outros navegadores e validação com o Lar do Seu Doca.
+- Não realizados em 01/12/2026: teste de falha de gravação no `localStorage` (realizado em 02/12/2026, ver abaixo), testes em outros navegadores e validação com o Lar do Seu Doca.
+
+## Correções de 02/12/2026
+- Sessões limitadas a um ou dois participantes (RF03, RN01).
+- Falha de gravação no `localStorage` agora exibe erro, mantém a sessão ativa e permite nova tentativa sem duplicar o registro.
+- Nomes informados são escapados antes de serem exibidos (sem interpretação de HTML).
+- Cancelamento pede confirmação.
+- Bateria atualizada: 14 verificações (T01–T08, I01–I02, R01–R04); 14 de 14 aprovadas em Chrome (modo headless).
